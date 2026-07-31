@@ -6,7 +6,7 @@ from dataclasses import replace
 
 import requests
 
-from .acquisition import fetch_page
+from .acquisition import fetch_api_page, fetch_page
 from .config import Config
 from .export import write_jsonl
 from .extraction import parse_mission_cards, parse_mission_detail
@@ -36,7 +36,23 @@ def main() -> None:
 
     session = requests.Session()
     list_html = fetch_page(config.base_url, config, session=session)
-    cards = parse_mission_cards(list_html)[:limit]
+    cards = parse_mission_cards(list_html)
+
+    # page 1 (51 missions) ne suffit pas toujours : on complète via l'API
+    # interne seulement si le nombre demandé le justifie (voir docs/architecture.md).
+    page_number = 2
+    while len(cards) < limit:
+        data = fetch_api_page(page_number, config, session=session)
+        page_cards = parse_mission_cards(data.get("content", ""))
+        if not page_cards:
+            break
+        cards.extend(page_cards)
+        meta = data.get("pagination_meta", {})
+        if meta.get("current", page_number) >= meta.get("total", page_number):
+            break
+        page_number += 1
+
+    cards = cards[:limit]
     counters.seen = len(cards)
 
     missions = []

@@ -8,7 +8,7 @@
 - Volume maximum : 60 objets (plafond, pas un objectif)
 - Champs minimaux : `name, status, type, target, launch_date, summary, url`
 - Type de rendu (confirmé par le diagnostic du 30-31/07/2026) : HTML/SSR pour la page liste (51 cartes présentes dans la réponse HTTP brute, avant JavaScript) et pour les fiches détail. La pagination au-delà de la page 1 est pilotée par JavaScript, via une API interne publique (`wp-json/smd/v1/content-list`), vérifiée sans cookie ni authentification.
-- Périmètre retenu : la page 1 (51 missions, HTML/SSR) plus, si besoin pour approcher le plafond de 60, un appel à l'API de pagination pour quelques missions supplémentaires. Chaque mission listée est enrichie via sa fiche détail (`/mission/<slug>/`), où vivent `status`, `type`, `target`, `launch_date`.
+- Périmètre retenu : la page 1 (51 missions, HTML/SSR), complétée automatiquement par l'API de pagination interne (`wp-json/smd/v1/content-list`) si le nombre demandé dépasse 51, jusqu'au plafond de 60. Chaque mission listée est enrichie via sa fiche détail (`/mission/<slug>/`), où vivent `status`, `type`, `target`, `launch_date`.
 - `robots.txt` : `User-agent: * / Allow: /`, aucun chemin interdit. Le détail complet est dans `docs/architecture.md`.
 
 Détail des preuves (chiffres, comparaisons, structure HTML) dans `docs/architecture.md`, rubrique Diagnostic.
@@ -33,7 +33,7 @@ cp config.example .env         # puis ajuster si besoin, sans secret
 python -m src.main --limit 10 --delay 1.5 --output samples/sample_output.jsonl
 ```
 
-Sans `--limit`, la collecte s'arrête au plafond de `MAX_OBJECTS` (60), atteint dès la page 1 (51 missions).
+Sans `--limit`, la collecte va jusqu'au plafond de `MAX_OBJECTS` (60) : 51 missions de la page 1, complétées par la page 2 de l'API de pagination si besoin.
 
 ## Vérification (sans réseau)
 
@@ -58,8 +58,8 @@ Constaté sur une collecte complète des 51 missions de la page 1 (30-31/07/2026
 - `launch_date` absent pour 16/51 missions : certaines fiches n'ont simplement pas de panneau « Launch » (ex. missions ISS), et 8 valeurs brutes ne sont pas des dates uniques normalisables (plages comme `2011-2015`, saisons comme `Summer 2025`, ou texte libre comme `Multiple`, `TBD`). Ces cas restent volontairement à `null`, journalisés, plutôt que de forcer une date inventée.
 - `target` absent pour 4/51 missions (ex. instruments ou constellations sans corps céleste unique).
 - `type` absent pour seulement 1/51 mission, grâce au repli `mission-type-*` -> `mission-programs-*` (voir `docs/architecture.md`).
-- La collecte se limite à la page 1 (51 missions). L'API de pagination interne (`wp-json/smd/v1/content-list`) a été vérifiée fonctionnelle et publique, mais n'est pas appelée par défaut : le plafond de 60 est déjà presque atteint par la page 1 seule.
-- Aucun test sur les pages 2 à 9 : si leur structure de carte diffère de la page 1, ce n'est pas couvert.
+- L'API de pagination interne (`wp-json/smd/v1/content-list`) est maintenant appelée automatiquement quand `--limit` (ou `MAX_OBJECTS`) dépasse 51. Testée avec `--limit 60` : 9 missions de la page 2 ajoutées aux 51 de la page 1, 60/60 acceptées, 0 rejet, mêmes formats de date déjà connus en échec.
+- Pages 3 à 9 non testées : la page 2 confirme que l'API renvoie la même structure de carte que la page 1, mais rien ne garantit que ça reste vrai plus loin dans la pagination.
 
 ## Règles d'usage responsable appliquées
 
