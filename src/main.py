@@ -1,9 +1,6 @@
-"""Point d'entrée CLI du collecteur.
-
-TODO : brancher les arguments --limit / --delay / --output sur Config,
-appeler acquisition -> extraction -> normalize -> export, et afficher le
-RunCounters.summary() en fin d'exécution.
-"""
+"""Point d'entrée CLI du collecteur."""
+# TODO : brancher --limit/--delay/--output, boucle acquisition -> extraction
+# -> normalize -> export, afficher RunCounters.summary() en fin d'exécution.
 from __future__ import annotations
 
 import argparse

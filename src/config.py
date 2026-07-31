@@ -1,9 +1,4 @@
-"""Configuration centralisée du collecteur.
-
-Toutes les valeurs modifiables (URL de départ, volume, délai, format de
-sortie) vivent ici et non dispersées dans le code. Aucune valeur secrète
-ne doit figurer dans ce fichier ni dans config.example.
-"""
+"""Configuration centralisée du collecteur. Aucune valeur secrète ici."""
 from __future__ import annotations
 
 import os
@@ -21,12 +16,8 @@ class Config:
 
     @classmethod
     def from_env(cls, env_path: str | None = None) -> "Config":
-        """Charge la configuration depuis les variables d'environnement.
-
-        TODO : brancher un chargement de fichier .env si utile (ex: via
-        python-dotenv, ou lecture manuelle simple pour rester sans
-        dépendance supplémentaire).
-        """
+        """Charge la configuration depuis les variables d'environnement."""
+        # TODO : charger un .env si besoin (python-dotenv ou lecture manuelle)
         return cls(
             base_url=os.environ.get("BASE_URL", "https://science.nasa.gov/science-missions/"),
             max_objects=int(os.environ.get("MAX_OBJECTS", "60")),

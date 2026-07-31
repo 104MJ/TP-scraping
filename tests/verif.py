@@ -1,14 +1,6 @@
-"""Script de contrôle, rejouable sans réseau : python tests/verif.py
-
-Rejoue l'extraction sur une page HTML enregistrée dans tests/fixtures/
-et affiche OK ou ÉCHEC pour chacun des trois contrôles attendus :
-1. le nombre d'objets extraits d'une page enregistrée ;
-2. une normalisation (prix, date ou unité) ;
-3. la déduplication, ou le rejet d'un objet incomplet.
-
-TODO : compléter une fois une page réelle enregistrée dans
-tests/fixtures/sample_page.html.
-"""
+"""Contrôle sans réseau : python tests/verif.py — rejoue l'extraction sur
+une page enregistrée, affiche OK/ÉCHEC pour 3 contrôles (nb d'objets,
+une normalisation, déduplication/rejet)."""
 from __future__ import annotations
 
 import sys
