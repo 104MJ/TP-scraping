@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+data/raw/
+*.log
+
+# fichiers bruts du diagnostic (module 01) : gros, regenerables via
+# diagnostic.py, non necessaires dans le depot. Les extraits utiles sont
+# deja cites dans docs/architecture.md.
+diag_raw.html
+diag_detail*.html
+diag_robots.txt

@@ -1,0 +1,6 @@
+BASE_URL=https://science.nasa.gov/science-missions/
+MAX_OBJECTS=60
+REQUEST_DELAY_SECONDS=1.5
+OUTPUT_FORMAT=jsonl
+OUTPUT_PATH=samples/sample_output.jsonl
+USER_AGENT=tp-scraping-mj/1.0 (contact: jacqueline.mapenzi@outlook.fr)
