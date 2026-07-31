@@ -2,9 +2,13 @@
 from __future__ import annotations
 
 import datetime as dt
+import re
 from dataclasses import dataclass
 
 from .log_utils import log
+
+# Formats de date observés sur les fiches (mois abrégé, puis mois complet).
+DATE_FORMATS = ("%b %d, %Y", "%B %d, %Y")
 
 
 @dataclass(frozen=True)
@@ -39,16 +43,27 @@ def normalize_text(raw: str | None) -> str | None:
 
 
 def normalize_date(raw: str | None) -> str | None:
-    """'Oct. 15, 1997' -> '1997-10-15'. None si vide ou format inconnu (journalisé)."""
+    """Date complète ('Oct. 15, 1997', 'March 24, 1992') -> ISO 8601.
+    Année seule ('2028') gardée telle quelle (ISO 8601 l'autorise).
+    None si vide, ou si le texte n'est pas une date (plage, saison,
+    'Multiple'...), journalisé car ce n'est pas une simple absence.
+    """
     if not raw:
         return None
     cleaned = raw.replace(".", "").strip()
-    try:
-        parsed = dt.datetime.strptime(cleaned, "%b %d, %Y")
-        return parsed.date().isoformat()
-    except ValueError:
-        log(f"normalisation de date échouée pour la valeur brute : {raw!r}")
-        return None
+    cleaned = re.sub(r"^Sept\b", "Sep", cleaned)  # NASA écrit parfois "Sept" au lieu de "Sep"
+
+    for fmt in DATE_FORMATS:
+        try:
+            return dt.datetime.strptime(cleaned, fmt).date().isoformat()
+        except ValueError:
+            continue
+
+    if re.fullmatch(r"\d{4}", cleaned):
+        return cleaned
+
+    log(f"normalisation de date échouée pour la valeur brute : {raw!r}")
+    return None
 
 
 def choose_type(type_values: list[str], programs_values: list[str]) -> list[str] | None:
