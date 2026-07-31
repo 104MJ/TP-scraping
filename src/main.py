@@ -1,12 +1,17 @@
 """Point d'entrée CLI du collecteur."""
-# TODO : brancher --limit/--delay/--output, boucle acquisition -> extraction
-# -> normalize -> export, afficher RunCounters.summary() en fin d'exécution.
 from __future__ import annotations
 
 import argparse
+from dataclasses import replace
 
+import requests
+
+from .acquisition import fetch_page
 from .config import Config
+from .export import write_jsonl
+from .extraction import parse_mission_cards, parse_mission_detail
 from .log_utils import RunCounters, log
+from .normalize import InvalidMissionError, deduplicate, normalize_mission
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
@@ -20,10 +25,44 @@ def build_arg_parser() -> argparse.ArgumentParser:
 def main() -> None:
     args = build_arg_parser().parse_args()
     config = Config.from_env()
-    counters = RunCounters()
+    if args.delay is not None:
+        config = replace(config, request_delay_seconds=args.delay)
 
-    log("Démarrage de la collecte (squelette non implémenté)")
-    # TODO : boucle d'acquisition -> extraction -> normalisation -> export
+    limit = min(args.limit, config.max_objects) if args.limit else config.max_objects
+    output_path = args.output or config.output_path
+
+    counters = RunCounters()
+    log(f"Démarrage de la collecte (limite={limit}, délai={config.request_delay_seconds}s)")
+
+    session = requests.Session()
+    list_html = fetch_page(config.base_url, config, session=session)
+    cards = parse_mission_cards(list_html)[:limit]
+    counters.seen = len(cards)
+
+    missions = []
+    for card in cards:
+        detail_url = card.get("url")
+        if not detail_url:
+            counters.rejected += 1
+            continue
+
+        detail_html = fetch_page(detail_url, config, session=session)
+        raw = {**card, **parse_mission_detail(detail_html)}
+
+        try:
+            missions.append(normalize_mission(raw, source_url=detail_url))
+            counters.accepted += 1
+        except InvalidMissionError as exc:
+            log(f"objet rejeté : {exc}")
+            counters.rejected += 1
+
+    before = len(missions)
+    missions = deduplicate(missions)
+    counters.duplicates = before - len(missions)
+
+    write_jsonl(missions, output_path)
+    counters.exported = len(missions)
+
     log(f"Fin de la collecte : {counters.summary()}")
 
 
