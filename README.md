@@ -29,11 +29,11 @@ cp config.example .env         # puis ajuster si besoin, sans secret
 
 ## Lancement (collecte limitée)
 
-TODO : commande exacte une fois `src/main.py` implémenté, par exemple :
-
 ```
 python -m src.main --limit 10 --delay 1.5 --output samples/sample_output.jsonl
 ```
+
+Sans `--limit`, la collecte s'arrête au plafond de `MAX_OBJECTS` (60), atteint dès la page 1 (51 missions).
 
 ## Vérification (sans réseau)
 
@@ -41,7 +41,7 @@ python -m src.main --limit 10 --delay 1.5 --output samples/sample_output.jsonl
 python tests/verif.py
 ```
 
-Rejoue l'extraction sur une page HTML enregistrée dans `tests/fixtures/` et affiche `OK`/`ECHEC` pour chaque contrôle : nombre d'objets extraits, une normalisation, la déduplication (ou le rejet d'un objet incomplet).
+Rejoue l'extraction sur deux pages HTML enregistrées dans `tests/fixtures/` et affiche `OK`/`ÉCHEC` pour chaque contrôle : nombre d'objets extraits, une normalisation de date, la déduplication et le rejet d'un objet incomplet.
 
 ## Architecture
 
@@ -53,7 +53,13 @@ JSONL : un objet `Mission` par ligne, dans `samples/sample_output.jsonl`.
 
 ## Limites connues
 
-TODO à compléter après la collecte.
+Constaté sur une collecte complète des 51 missions de la page 1 (30-31/07/2026) :
+
+- `launch_date` absent pour 16/51 missions : certaines fiches n'ont simplement pas de panneau « Launch » (ex. missions ISS), et 8 valeurs brutes ne sont pas des dates uniques normalisables (plages comme `2011-2015`, saisons comme `Summer 2025`, ou texte libre comme `Multiple`, `TBD`). Ces cas restent volontairement à `null`, journalisés, plutôt que de forcer une date inventée.
+- `target` absent pour 4/51 missions (ex. instruments ou constellations sans corps céleste unique).
+- `type` absent pour seulement 1/51 mission, grâce au repli `mission-type-*` -> `mission-programs-*` (voir `docs/architecture.md`).
+- La collecte se limite à la page 1 (51 missions). L'API de pagination interne (`wp-json/smd/v1/content-list`) a été vérifiée fonctionnelle et publique, mais n'est pas appelée par défaut : le plafond de 60 est déjà presque atteint par la page 1 seule.
+- Aucun test sur les pages 2 à 9 : si leur structure de carte diffère de la page 1, ce n'est pas couvert.
 
 ## Règles d'usage responsable appliquées
 
