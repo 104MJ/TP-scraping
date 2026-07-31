@@ -11,3 +11,6 @@ data/raw/
 diag_raw.html
 diag_detail*.html
 diag_robots.txt
+
+# notes personnelles de preparation orale, pas demandees par le TP
+docs/PREPARATION_ORALE.md

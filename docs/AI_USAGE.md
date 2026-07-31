@@ -1,13 +1,11 @@
 # Usage de l'IA
 
-TODO à compléter honnêtement en fin de projet.
-
-- Outils utilisés :
-- Tâches pour lesquelles ils ont été utilisés :
+- Outils utilisés : Claude (via Cowork), en accompagnement pédagogique tout au long du TP.
+- Tâches pour lesquelles ils ont été utilisés : explications des notions (HTML/SSR vs SPA, ancrage de sélecteurs, dataclasses, gestion d'exceptions), relecture du diagnostic mené en parallèle sur le site, aide à la rédaction du code après explication de chaque étape (jamais de code copié collé sans comprendre le pourquoi), aide à la rédaction de la documentation (README, architecture.md) et du compte rendu.
 - Deux exemples de demandes significatives :
-  1.
-  2.
-- Ce qui a été vérifié, et comment (pas seulement « relu ») :
+  1. Comprendre pourquoi la pagination de la cible NASA ne fonctionnait pas avec une simple requête HTTP : l'IA m'a expliqué la différence entre HTML/SSR et SPA, puis guidée pour utiliser l'onglet Réseau des DevTools et repérer l'appel à l'API interne `wp-json/smd/v1/content-list`, que j'ai ensuite testée et confirmée moi-même.
+  2. Gérer les formats de date hétérogènes rencontrés en conditions réelles sur les 51 fiches (mois abrégé, mois complet, orthographe non standard « Sept », année seule, plages et saisons non normalisables) : l'IA m'a aidée à faire évoluer `normalize_date` par itérations, après que j'ai fait tourner le script sur les vraies données et observé les échecs de normalisation dans les logs.
+- Ce qui a été vérifié, et comment (pas seulement « relu ») : chaque script a été exécuté par moi et son résultat lu avant validation (nombre de cartes extraites, valeurs de `Mission` obtenues, avertissements de normalisation). Le diagnostic (structure des cartes, requête API, contenu d'une fiche détail) a été revérifié manuellement dans le navigateur sur plusieurs missions, pas seulement pris tel quel. L'historique git (commits, remote, push) a été géré et validé par moi seule, commande par commande.
 - Au moins une proposition de l'IA corrigée ou refusée, et pourquoi :
-
-Si aucune IA n'est finalement utilisée au-delà de cette préparation initiale, l'indiquer en une ligne suffit.
+  1. Le pipeline de collecte a d'abord tourné sans limite pour valider le code sur les 51 missions de la page 1, et le fichier `samples/sample_output.jsonl` généré à ce moment-là contenait donc les 51 objets. J'ai rejeté l'idée de garder ce fichier tel quel comme échantillon versionné dans le dépôt : le TP plafonne explicitement l'échantillon à 5-10 objets, il ne s'agit pas de prouver qu'on peut tout aspirer mais de montrer un extrait représentatif et lisible. Un scraper qui fonctionne ne justifie pas de collecter, ni de committer, plus que ce qui est demandé : respecter un volume annoncé fait partie des mêmes règles d'usage responsable que le délai entre requêtes ou le respect du `robots.txt`. J'ai régénéré l'export avec `--limit 8` et remplacé le fichier avant de le committer.
+  2. L'IA avait initialisé elle-même le dépôt git et créé un premier commit dans son propre environnement. Je l'ai refusé et j'ai fait supprimer ce `.git` : le TP exige un historique de commits personnel que je comprends et maîtrise, pas un historique généré automatiquement par l'IA. J'ai repris entièrement la main sur `git init`, `git add`, `git commit` et `git push` depuis mon propre terminal.
